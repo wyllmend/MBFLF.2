@@ -1,0 +1,78 @@
+/* ------------------------------
+   Área Home
+---------------------------------*/
+.home-container {
+    text-align: center;
+    padding: 20px;
+}
+
+.logo-area h1 {
+    margin-bottom: 20px;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center; /* centraliza os botões */
+}
+
+.btn-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.2s; /* animação */
+    cursor: pointer;
+}
+
+    .btn-action .icon {
+        margin-right: 8px;
+        font-size: 18px;
+    }
+
+    /* Hover e clique */
+    .btn-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-action:active {
+        transform: scale(0.97);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+.notificacao {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+/* Animações dos cards da Home */
+.home-card {
+    transition: transform .2s, box-shadow .2s;
+    will-change: transform;
+    cursor: pointer;
+    display: block; /* garante bloco no <a> */
+    border-radius: .5rem; /* arredonda o link-card */
+}
+
+    .home-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    }
+
+    .home-card:active {
+        transform: scale(.97);
+        box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+
+
+/* ------------------------------
+   Ajustes Visuais Extras
+---------------------------------*/
+/* Aqui você pode adicionar efeitos extras no futuro */

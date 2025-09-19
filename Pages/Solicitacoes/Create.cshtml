@@ -1,0 +1,155 @@
+﻿@page
+@model MBFLF.Pages.Solicitacoes.CreateModel
+@{
+    ViewData["Title"] = "Nova Solicitação";
+}
+
+<div class="d-flex justify-content-center mt-5">
+    <div class="card shadow-lg p-4" style="max-width: 720px; width:100%;">
+        <h4 class="text-center mb-4">Nova Solicitação</h4>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input id="bem_bemId" type="hidden" asp-for="Solicitacao.BemId" />
+            <!-- Número do Patrimônio (autocomplete) -->
+            <div class="mb-3 position-relative">
+                <label class="form-label">Número do Patrimônio</label>
+                <input asp-for="NumeroPatrimonio" class="form-control" autocomplete="off" id="NumeroPatrimonio" />
+                <span asp-validation-for="NumeroPatrimonio" class="text-danger"></span>
+                <div id="sugestoesPat" class="list-group position-absolute w-100" style="z-index:1000;"></div>
+            </div>
+
+            <!-- Informações do Bem (readonly) -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nome</label>
+                    <input id="Bem_Nome" class="form-control" readonly />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Marca / Modelo</label>
+                    <input id="Bem_MarcaModelo" class="form-control" readonly />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Origem (Localização Atual)</label>
+                    <input id="Bem_Origem" class="form-control" readonly />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Patrimônio</label>
+                    <input id="Bem_NumeroPatrimonio" class="form-control" readonly />
+                </div>
+            </div>
+
+            <!-- Tipo (lista fixa) -->
+            <div class="mb-3">
+                <label asp-for="Solicitacao.Tipo" class="form-label">Tipo de Movimentação</label>
+                <select asp-for="Solicitacao.Tipo" class="form-select">
+                    <option value="">Selecione...</option>
+                    <option>Transferencia de Unidade</option>
+                    <option>Transferencia de Localizacao</option>
+                    <option>Remessa para conserto</option>
+                    <option>Retorno de Conserto</option>
+                    <option>Baixa Por Defeito</option>
+                    <option>Baixa por Fora de Uso</option>
+                    <option>Emprestimo</option>
+                    <option>Evento</option>
+                </select>
+                <span asp-validation-for="Solicitacao.Tipo" class="text-danger"></span>
+            </div>
+
+            <!-- Destino / Justificativa -->
+            <div class="mb-3">
+                <label asp-for="Solicitacao.Destino" class="form-label"></label>
+                <input asp-for="Solicitacao.Destino" class="form-control" />
+                <span asp-validation-for="Solicitacao.Destino" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Solicitacao.Justificativa" class="form-label"></label>
+                <textarea asp-for="Solicitacao.Justificativa" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Solicitacao.Justificativa" class="text-danger"></span>
+            </div>
+
+            <!-- UsuarioId apenas enquanto você não integra login -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Solicitacao.UsuarioId" class="form-label"></label>
+                    <input asp-for="Solicitacao.UsuarioId" class="form-control" />
+                    <span asp-validation-for="Solicitacao.UsuarioId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Data da Solicitação</label>
+                    <input class="form-control" value="@DateTime.Now.ToString("dd/MM/yyyy HH:mm")" readonly />
+                </div>
+            </div>
+
+            <!-- esconder BemId real; setado via JS quando seleciona patrimônio -->
+            <input type="hidden" asp-for="Solicitacao.BemId" />
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">Salvar Solicitação</button>
+            </div>
+
+            <div class="text-center mt-3">
+                <a asp-page="Index" class="btn btn-link">Voltar à Lista</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const input = document.getElementById('NumeroPatrimonio');
+        const list = document.getElementById('sugestoesPat');
+
+        input.addEventListener('input', function () {
+          const term = this.value.trim();
+          if (term.length < 2) { list.innerHTML = ''; return; }
+
+          fetch(`?handler=Suggest&term=${encodeURIComponent(term)}`)
+            .then(r => r.json())
+            .then(items => {
+              list.innerHTML = '';
+              items.forEach(p => {
+                const a = document.createElement('a');
+                a.href = '#';
+                a.className = 'list-group-item list-group-item-action';
+                a.textContent = p;
+                a.onclick = (e) => {
+                  e.preventDefault();
+                  input.value = p;
+                  list.innerHTML = '';
+                  buscarBem(p);
+                };
+                list.appendChild(a);
+              });
+            });
+        });
+
+        function buscarBem(numero) {
+          fetch(`?handler=GetBem&numeroPatrimonio=${encodeURIComponent(numero)}`)
+            .then(r => r.json())
+            .then(res => {
+              if (!res.success) { limparBem(); return; }
+              const b = res.bem;
+              document.getElementById('Bem_Nome').value = b.nome;
+              document.getElementById('Bem_MarcaModelo').value = b.marcaModelo;
+              document.getElementById('Bem_Origem').value = b.origem;
+              document.getElementById('Bem_NumeroPatrimonio').value = b.numeroPatrimonio;
+              document.getElementById('bem_bemId').value = b.id;
+              // setar BemId para salvar corretamente
+              // document.getElementById('Solicitacao_BemId').value = b.id;
+              // também refletir Origem no campo ligado ao model (será sobrescrito no server, mas ajuda)
+              document.getElementById('Solicitacao_Origem')?.setAttribute('value', b.origem);
+            });
+        }
+
+        function limparBem() {
+          ['Bem_Nome','Bem_MarcaModelo','Bem_Origem','Bem_NumeroPatrimonio']
+            .forEach(id => document.getElementById(id).value = '');
+          document.getElementById('Solicitacao_BemId').value = '';
+        }
+    </script>
+}

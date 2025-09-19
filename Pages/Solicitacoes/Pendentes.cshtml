@@ -1,0 +1,90 @@
+﻿@page
+@model MBFLF.Pages.Solicitacoes.PendentesModel
+@{
+    ViewData["Title"] = "Solicitações Pendentes";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Lista (esquerda) -->
+        <div class="col-md-4">
+            <h5 class="mb-3">Minhas Pendentes</h5>
+            <div class="d-flex flex-column gap-2">
+                @foreach (var s in Model.Lista)
+                {
+                    <a class="card p-3 text-decoration-none @(Model.IdSelecionada == s.Id ? "border-primary" : "")"
+                       href="@Url.Page("./Pendentes", new { id = s.Id })">
+                        <div class="d-flex justify-content-between">
+                            <strong>@s.Bem.NumeroPatrimonio</strong>
+                            <span class="badge bg-warning text-dark">@s.Status</span>
+                        </div>
+                        <div class="small text-muted">@s.Tipo</div>
+                        <div class="small">@s.Destino</div>
+                    </a>
+                }
+            </div>
+        </div>
+
+        <!-- Detalhe + Chat (direita) -->
+        <div class="col-md-8">
+            @if (Model.Selecionada is null)
+            {
+                <div class="alert alert-info">Selecione uma solicitação à esquerda.</div>
+            }
+            else
+            {
+                var s = Model.Selecionada;
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="m-0">Solicitação #@s.Id</h5>
+                            <span class="badge bg-warning text-dark">@s.Status</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6"><strong>Patrimônio:</strong> @s.Bem.NumeroPatrimonio</div>
+                            <div class="col-md-6"><strong>Bem:</strong> @s.Bem.Nome</div>
+                            <div class="col-md-6"><strong>Marca/Modelo:</strong> @s.Bem.MarcaModelo</div>
+                            <div class="col-md-6"><strong>Origem:</strong> @s.Origem</div>
+                            <div class="col-md-6"><strong>Destino:</strong> @s.Destino</div>
+                            <div class="col-md-6"><strong>Tipo:</strong> @s.Tipo</div>
+                            <div class="col-md-6"><strong>Justificativa:</strong> @s.Justificativa</div>
+                            <div class="col-md-6"><strong>Data:</strong> @s.DataSolicitacao.ToString("dd/MM/yyyy HH:mm")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat -->
+                <div class="card shadow-sm">
+                    <div class="card-header">Chat com o Gestor</div>
+                    <div class="card-body" style="max-height: 320px; overflow:auto;">
+                        @foreach (var m in Model.Mensagens)
+                        {
+                            <div class="mb-2">
+                                <div class="small text-muted">@m.DataHora.ToString("dd/MM HH:mm") · @m.UsuarioId</div>
+                                <div>@m.Mensagem</div>
+                            </div>
+                            <hr class="my-2" />
+                        }
+                        @if (!Model.Mensagens.Any())
+                        {
+                            <div class="text-muted">Sem mensagens ainda.</div>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        <form method="post" asp-page-handler="Enviar">
+                            <input type="hidden" name="solicitacaoId" value="@s.Id" />
+                            <div class="input-group">
+                                <input asp-for="NovaMensagem" class="form-control" placeholder="Escreva uma mensagem..." />
+                                <button class="btn btn-primary" type="submit">Enviar</button>
+                            </div>
+                        </form>
+                        <form class="mt-2" method="post" asp-page-handler="Cancelar" onsubmit="return confirm('Cancelar esta solicitação?');">
+                            <input type="hidden" name="solicitacaoId" value="@s.Id" />
+                            <button class="btn btn-outline-danger" @(s.Status != "Pendente" ? "disabled" : "")>Cancelar Pedido</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

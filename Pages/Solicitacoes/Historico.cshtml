@@ -1,0 +1,58 @@
+﻿@page
+@model MBFLF.Pages.Solicitacoes.HistoricoModel
+@{
+    ViewData["Title"] = "Histórico";
+}
+<div class="container mt-4">
+    <h4>Histórico de Movimentações</h4>
+    <div class="table-responsive mt-3">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Patrimônio</th>
+                    <th>Bem</th>
+                    <th>Tipo</th>
+                    <th>Origem</th>
+                    <th>Destino</th>
+                    <th>Status</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Itens)
+                {
+                    <tr>
+                        <td>@s.Id</td>
+                        <td>@s.Bem.NumeroPatrimonio</td>
+                        <td>@s.Bem.Nome</td>
+                        <td>@s.Tipo</td>
+                        <td>@s.Origem</td>
+                        <td>@s.Destino</td>
+                        <td>
+                            @switch (s.Status)
+                            {
+                                case "Aprovada":
+                                    <span class="badge bg-success">Aprovada</span>
+                                    ; break;
+                                case "Rejeitada":
+
+                                    <span class="badge bg-danger">Rejeitada</span>
+                                    ; break;
+                                case "Cancelada":
+
+                                    <span class="badge bg-secondary">Cancelada</span>
+                                    ; break;
+                                default:
+
+                                    <span class="badge bg-warning text-dark">@s.Status</span>
+                                    ; break;
+                            }
+                        </td>
+                        <td>@s.DataSolicitacao.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
